@@ -1,48 +1,56 @@
 
-name: Construire COURRIER AUTOMATIQUE APK
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Recuperer le projet
-        uses: actions/checkout@v4
-
-      - name: Installer Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Decompresser le projet
-        run: |
-          unzip -o COURRIER_AUTOMATIQUE_ANDROID_PRET_A_COMPILER.zip -d projet
-
-      - name: Installer Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
       - name: Compiler le projet
         run: |
           PROJECT_FILE=$(find projet \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit)
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "Projet : $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          gradle assembleDebug
 
-      - name: Publier APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: COURRIER-AUTOMATIQUE-APK
-          path: projet/**/app/build/outputs/apk/debug/*.apk
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+              id("org.jetbrains.kotlin.plugin.compose")
+          }
+
+          android {
+              namespace = "com.courrierautomatique.app"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "com.courrierautomatique.app"
+                  minSdk = 24
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "0.1.0"
+              }
+
+              buildFeatures {
+                  compose = true
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          kotlin {
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+              }
+          }
+
+          dependencies {
+              implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+              implementation("androidx.activity:activity-compose:1.10.0")
+              implementation("androidx.compose.ui:ui")
+              implementation("androidx.compose.ui:ui-tooling-preview")
+              implementation("androidx.compose.material3:material3")
+              implementation("androidx.compose.material:material-icons-extended")
+              implementation("androidx.navigation:navigation-compose:2.8.5")
+              debugImplementation("androidx.compose.ui:ui-tooling")
+          }
+          EOF
+
+          gradle assembleDebug
