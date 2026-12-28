@@ -1,2 +1,42 @@
-      - name: Installer Android SDK
-        uses: android-actions/setup-android@v3
+
+name: Construire COURRIER AUTOMATIQUE APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Decompresser le projet Android
+        run: |
+          unzip -o COURRIER_AUTOMATIQUE_ANDROID_PRET_A_COMPILER.zip -d projet
+
+      - name: Trouver et compiler le projet
+        run: |
+          PROJECT_DIR=$(dirname "$(find projet -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
+          echo "Projet trouve dans : $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publier APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: COURRIER-AUTOMATIQUE-APK
+          path: projet/**/app/build/outputs/apk/debug/*.apk
