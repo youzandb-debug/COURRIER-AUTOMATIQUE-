@@ -1,7 +1,7 @@
 
 name: Construire COURRIER AUTOMATIQUE APK
 
-on:
+"on":
   push:
     branches:
       - main
@@ -27,16 +27,22 @@ jobs:
       - name: Installer Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Recuperer Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Decompresser le projet Android
+        run: |
+          unzip -o COURRIER_AUTOMATIQUE_ANDROID_PRET_A_COMPILER.zip -d projet
+
+      - name: Trouver le projet Android
+        run: |
+          find projet -name settings.gradle.kts -o -name settings.gradle
 
       - name: Compiler APK
         run: |
-          chmod +x ./gradlew
+          cd "$(dirname "$(find projet -name settings.gradle.kts -o -name settings.gradle | head -n 1)")"
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Publier APK
         uses: actions/upload-artifact@v4
         with:
           name: COURRIER-AUTOMATIQUE-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: projet/**/app/build/outputs/apk/debug/*.apk
