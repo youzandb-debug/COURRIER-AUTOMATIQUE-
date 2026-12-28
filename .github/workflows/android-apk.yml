@@ -13,27 +13,33 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Recuperer le projet
         uses: actions/checkout@v4
 
       - name: Installer Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Decompresser le projet Android
+      - name: Decompresser le projet
         run: |
           unzip -o COURRIER_AUTOMATIQUE_ANDROID_PRET_A_COMPILER.zip -d projet
 
-      - name: Trouver et compiler le projet
+      - name: Installer Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compiler le projet
         run: |
-          PROJECT_DIR=$(dirname "$(find projet -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
-          echo "Projet trouve dans : $PROJECT_DIR"
+          PROJECT_FILE=$(find projet \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit)
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "Projet : $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle assembleDebug
 
       - name: Publier APK
         uses: actions/upload-artifact@v4
