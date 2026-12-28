@@ -1,3 +1,4 @@
+YAML
 
 name: Construire COURRIER AUTOMATIQUE APK
 
@@ -19,27 +20,37 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Installer Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Installer Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
 
-      - name: Construire APK
+      - name: Installer Android SDK
         run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug
-          else
-            echo "Fichier gradlew introuvable"
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y android-sdk
+          
+      - name: Extraire le projet
+        run: |
+          ARCHIVE=$(find . -maxdepth 1 -iname 'COURRIER_AUTOMATIQUE_ANDROID*.zip' -print -quit)
+          test -n "$ARCHIVE"
+          unzip -q "$ARCHIVE" -d extracted
+
+      - name: Compiler APK
+        run: |
+          PROJECT=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          test -n "$PROJECT"
+          gradle -p "$PROJECT" assembleDebug --no-daemon
 
       - name: Recuperer APK
         uses: actions/upload-artifact@v4
         with:
           name: COURRIER-AUTOMATIQUE-APK
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: "extracted/**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
           
