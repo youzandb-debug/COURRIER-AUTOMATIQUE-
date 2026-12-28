@@ -1,56 +1,76 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 
+android {
+    namespace = "com.courrierautomatique.app"
+    compileSdk = 35
 
-name: Construire COURRIER AUTOMATIQUE APK
+    defaultConfig {
+        applicationId = "com.courrierautomatique.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
 
-"on":
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+    buildFeatures { compose = true }
+}
 
-permissions:
-  contents: read
+dependencies {
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+android {
+    namespace = "com.courrierautomatique.app"
+    compileSdk = 35
 
-    steps:
-      - name: Recuperer le projet
-        uses: actions/checkout@v4
+    defaultConfig {
+        applicationId = "com.courrierautomatique.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
 
-      - name: Installer Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
+    buildFeatures {
+        compose = true
+    }
 
-      - name: Installer Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '8.9'
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
 
-      - name: Installer Android SDK
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y android-sdk
-          
-      - name: Extraire le projet
-        run: |
-          ARCHIVE=$(find . -maxdepth 1 -iname 'COURRIER_AUTOMATIQUE_ANDROID*.zip' -print -quit)
-          test -n "$ARCHIVE"
-          unzip -q "$ARCHIVE" -d extracted
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
 
-      - name: Compiler APK
-        run: |
-          PROJECT=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
-          test -n "$PROJECT"
-          gradle -p "$PROJECT" assembleDebug --no-daemon
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
 
-      - name: Recuperer APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: COURRIER-AUTOMATIQUE-APK
-          path: "extracted/**/build/outputs/apk/debug/*.apk"
-          if-no-files-found: error
-          
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
