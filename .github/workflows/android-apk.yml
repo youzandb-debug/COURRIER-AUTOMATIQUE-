@@ -1,18 +1,6 @@
 
       - name: Compiler le projet
-        run: |
-          PROJECT_FILE=$(find projet \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit)
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "Projet : $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-
-          cat > app/build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-              id("org.jetbrains.kotlin.plugin.compose")
-          }
-
+      name: Construire COURRIER AUTOMATIQUE APK
           android {
               namespace = "com.courrierautomatique.app"
               compileSdk = 35
