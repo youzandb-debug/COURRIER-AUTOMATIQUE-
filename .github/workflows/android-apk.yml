@@ -2,7 +2,7 @@ YAML
 
 name: Construire COURRIER AUTOMATIQUE APK
 
-on:
+"on":
   workflow_dispatch:
   push:
     branches:
